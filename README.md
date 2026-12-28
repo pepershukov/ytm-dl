@@ -72,8 +72,6 @@ Metadata exclusion options:
   --no-lyrics [id,id]   exclude lyrics metadata
 ```
 
-If you choose not to pass the arguments, you will have to enter the paths upon the application input request.
-
 ## Quickstart
 ### Authentication *(optional)*
 To download **private** playlists/albums/songs you need to provide YouTube cookies.  
