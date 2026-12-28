@@ -1,11 +1,4 @@
 # pip packages
 tabulate
 mutagen
-PILLOW
 ytmusicapi
-
-## FFmpeg - download binary
-# https://ffmpeg.org/download.html
-
-## yt-dlp - download binary
-# https://github.com/yt-dlp/yt-dlp/releases/latest

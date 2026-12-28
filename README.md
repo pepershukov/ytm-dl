@@ -1,128 +1,163 @@
-# **ytm-yld**
-ytm-yld is a command-line utility able to get your all-time favourite songs from **YouTube Music *Your Likes* playlist**.
+# **ytm-dl**
+ytm-dl is a utility able to get songs from YouTube Music with all their metadata, even lyrics and album art.
+
+## Features
+- Downloading a whole **playlist/album**, or **individual songs**
+- Downloading **newly added songs** to the playlist
+- Deleting the songs that have been removed from the playlist  
+- Downloading only the songs that you select from a playlist
+- Downloading song data like titles, **album art**, **lyrics**
+- **Excluding** certain elements of song data from saving, e.g album art
+- Downloading song/playlist data as a JSON/TXT file
+
 ***
 
-**Features:**
-- Downloading the whole playlist
-- Downloading newly liked songs
-- Deleting songs that have been unliked
-- Downloading playlist metadata as a JSON file
-- Export songs titles/artists/albums into a txt files
-- Downloading only the songs that you want
-- Excluding certain elements of song data from saving, e.g album art
-
-Instructions per version may differ, so **if you are looking for instructions on previous versions, look into a specific version tag or commit accordingly.**
-
-&nbsp;
-
-## Download
-If you have **Python installed** you can install the dependencies from `requirements.txt` and run `main.py`, with the same directory tree. _([9.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v9.0.0))_
-  
-**The latest release and its notes can be found [here](https://github.com/pepershukov/ytm-yld/releases/latest).**
-
-| **OS** | **Download** | **Size** | **SHA256** |
-|---|---|---|---|
-| Windows | https://github.com/pepershukov/ytm-yld/releases/download/v9.0.1/ytm-yld_win.exe | 11MB (11590006) | F5640004B95B217B8FDC39BBAF3B8BEED0892D04942ABB58C0C02D0AF19DC6C2 |
-
-&nbsp;
-
 ## Requirements
-**Windows 8+ x64**
+Supports **x86** and **arm** architectures running **Windows**, **macOS**, and **Linux** operating systems.
 
-The requirements download are listed in the [`requirements.txt`](https://github.com/pepershukov/ytm-yld/blob/main/requirements.txt) in addition to Python pip packages needed with this project.
+## Install
+1) [Install the Python manager `uv`](https://github.com/astral-sh/uv#installation)
 
-### Software requirements
-They are **only necessary if you are to download music**. For other parts of the app, you don't need them.
-- **[FFmpeg and FFprobe](https://ffmpeg.org/download.html)** binaries in one folder
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/latest)** binary
+2) Install the project using 
+``` bash
+uv tool install git+https://github.com/pepershukov/ytm-dl
+```
 
-***YouTube.com*** cookie is not needed anymore as `ytmusicapi` handles OAuth. _([9.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v9.0.0))_
+3) Run the project as an executable
+``` bash
+ytm-dl
+```
 
-&nbsp;
+**The latest release and its notes can be found on the [Releases](https://github.com/pepershukov/ytm-dl/releases/latest) page.**
 
 ## Usage
 ```
-usage: ytm-yld [-h] [--version] [--update] [--config [file]] [--headers [file]] [--yt-dlp [file]]
-               [--ffmpeg [folder]] [--output [folder]] [--mode [... ...]] [--json [file]] [--no-title [id,id]]
-               [--no-artist [id,id]] [--no-album [id,id]] [--no-cover [id,id]] [--no-lyrics [id,id]]
+usage: ytm-dl [-h] [-v] [-u] [--config FILE] [--output DIR] [--mode MODES]
+               [--cookies-from-browser BROWSER] [--cookies FILE]
+               [--yt-dlp FILE] [--ffmpeg DIR] [--json FILE] [--continue]
+               [--no-title [id,id]] [--no-artist [id,id]] [--no-album [id,id]]
+               [--no-cover [id,id]] [--no-lyrics [id,id]]
+               [URL ...]
+
+Command-line downloader and sync tool for YouTube Music playlists, albums, and
+tracks.
+
+positional arguments:
+  URL                   YouTube Music playlist/album (?list=) or track (?v=) URL(s)
 
 options:
-  -h, --help           show this help message and exit
-  --version, -v        show program's version number and exit
-  --update, -u         check for update and exit
+  -h, --help            show this help message and exit
+  -v, --version         show program's version number and exit
+  -u, --update          check GitHub for a newer release and exit
 
 General options:
-  --config [file]      absolute path to config file containing sector 'ytm-yld'
-  --headers [file]     absolute path to file of YT headers
-  --yt-dlp [file]      absolute path to yt-dlp bin
-  --ffmpeg [folder]    absolute path to folder of ffmpeg and ffprobe bin
-  --output [folder]    absolute path to folder where you want your music synced/download/playlist-to-text file
-  --mode [... ...]     mode (t|d|s|m|j) to request for the application to complete
-  --json [file]        absolute path to existing JSON playlist metadata file instead of downloading
+  --config FILE         path to TOML config file
+  --output DIR          root output folder (default: ~/Music/ytm-dl/songs)
+  --mode MODES          combined mode flags: t (text), d (download), s (sync), m (manual), j (json)
+  --cookies-from-browser BROWSER
+                        browser name (optional :profile) for yt-dlp cookie extraction
+  --cookies FILE        path to Netscape cookies.txt
+  --yt-dlp FILE         explicit yt-dlp binary
+  --ffmpeg DIR          explicit folder containing ffmpeg and ffprobe
+  --json FILE           existing metadata JSON file (single-URL runs only)
+  --continue            keep .temp files between runs to resume partial downloads
 
-Music options:
-  For these, it can act as a global parameter for all songs if no specific IDs are passed.
+Metadata exclusion options:
+  Omitted = false (include all). Bare flag = exclude globally. Comma-separated IDs = exclude per song.
 
-  --no-title [id,id]   whether to include the title of the songs or not
-  --no-artist [id,id]  whether to include the artist of the songs or not
-  --no-album [id,id]   whether to include the album name of the songs or not
-  --no-cover [id,id]   whether to include the album art/cover of the songs or not
-  --no-lyrics [id,id]  whether to include the lyrics of the songs or not
+  --no-title [id,id]    exclude title metadata
+  --no-artist [id,id]   exclude artist/album artist metadata
+  --no-album [id,id]    exclude album metadata
+  --no-cover [id,id]    exclude cover art metadata
+  --no-lyrics [id,id]   exclude lyrics metadata
 ```
-
-**Make sure that the files within the output folder don't have names like ones used by this app, as they could be deleted.**
 
 If you choose not to pass the arguments, you will have to enter the paths upon the application input request.
 
-_([1.1.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v1.1.0))_ **If the paths turn out to be invalid or non-existant, ~the application will throw out an error~** _([6.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v6.0.0))_ **the application will ask for them recursively until success.**
-
-&nbsp;
-
 ## Quickstart
-### Authentication (OAuth) _([9.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v9.0.0))_
-On first run, without the `--headers` arg, you will be asked to login. After that, the header is saved to the `output` folder and the headers can be used again until their expiry.
+### Authentication *(optional)*
+To download **private** playlists/albums/songs you need to provide YouTube cookies.  
+You can either choose to import from a browser or a Netscape text file.
+
+```
+--cookies-from-browser BROWSER
+                      browser name (optional :profile) for yt-dlp cookie extraction
+--cookies FILE        path to Netscape cookies.txt
+```
 
 ### Modes
-You will be asked upon starting the application to select the mode of your choice.
-
-**There are currently five modes:**
-- **Playlist-to-text (`t`)**
-  - Saves the songs' information to a text file as a table
-- **Download (`d`)**
+There are currently five modes.
+#### Export
+- **Text export (`t`)**
+- **JSON export (`j`)**
+#### Download
+- **Normal (`d`)**
   - Downloads the songs that the application finds not existing locally
-- **Sync (`s`)** _([2.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v2.0.0))_
-  - Deletes songs stored locally that have been removed from the playlist
-- **JSON (metadata) (`j`)** _([3.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v3.0.0))_
-  - Does not delete the JSON metadata of the playlist - mainly for devs to debug/inspect
-- **Manual (`m`)** _([4.0.0+](https://github.com/pepershukov/ytm-yld/releases/tag/v4.0.0))_
-  - Gives a choice of songs to download to the user - therefore you have to input songs you want to download manually
+- **Sync (`s`)**
+  - Deletes songs **permanently** stored locally that have been removed or don't exist in the playlist/album
+- **Manual (`m`)**
+  - Gives a choice of songs to download - input songs you want to download manually
 
 ### Config
-You can pass the config file under the `--config` argument.
+The application uses a `TOML` formal.
+- All keys are optional
+- Booleans must be lowercase (`true`/`false`)
+- On Windows, use forward slashes (`"C:/path/to"`) or single quotes (`'C:\path\to'`) so backslashes are not treated as TOML escape characters
 
-- The application uses an `.ini`-like format
-- All the variables regarding the application have to be under sector `ytm-yld`
-  - The application will throw an error and exit if this fails
-- The values of the variables must not be empty
-- Not all variables have to be passed
-  - You still can pass the arguments if your need, straight to the executable
+
+You can pass the config file under the `--config` argument.  
+Command-line arguments take precedence over the config file.
 
 Here is an **example** of a **full config file**:
-``` ini
-[ytm-yld]
-ffmpeg = absolute/path/to/ffmpeg
-yt-dlp = absolute/path/to/yt_dlp.exe
-headers = absolute/path/to/headers.json
-output = absolute/path/to/output
-mode = tdsjm
-json = absolute/path/to/songs.json
+``` toml
+# Playlist/album (?list=) or single-track (?v=) URLs.
+# If a URL contains both ?v= and ?list=, ?v= takes priority and ?list= is stripped.
+urls = [
+    "https://music.youtube.com/playlist?list=LM",
+    "https://music.youtube.com/playlist?list=OLAK5uy_lo5aY1LbMN9zP9fJtf_jWYIo6i2FxstaY",
+    "https://music.youtube.com/watch?v=VrLwRDOVQ6U&list=OLAK5uy_lo5aY1LbMN9zP9fJtf_jWYIo6i2FxstaY",
+]
 
-# These options have two ways
-# 1. Selecting 'true' - choosing it globally for all songs
-# 2. Selecting IDs in a list - MUST put DOUBLE SPEECH-MARKS!!
-no-title = ["1-iKwZKc7Ok"]
-no-artist = ["1-iKwZKc7Ok", "FXovf5dsRTw"]
-no-album = true
-no-cover = TRUE
-no-lyrics = True
+# Root output folder (default: ~/Music/ytm-dl/songs).
+# Playlists/albums go into <output>/<list_id>/; single tracks go into <output>/.
+output = "~/Music/ytm-dl/songs"
+
+# Combined mode flags: t (text), d (download), s (sync), m (manual), j (json).
+# Also accepts an array such as ["t", "d", "s"].
+mode = "tdsjm"
+
+# Authentication (optional — pick ONLY ONE, or leave both commented out).
+# Optional browser profile syntax is supported (e.g. "firefox:default").
+cookies_from_browser = "firefox"
+# cookies = "/absolute/path/to/cookies.txt"
+
+# Explicit binary locations (leave empty "" or omit to check PATH, then app bin dir).
+# ffmpeg must point to a folder containing both ffmpeg and ffprobe.
+yt_dlp = ""
+ffmpeg = ""
+
+# Existing metadata JSON file (single-URL runs only — uncomment only with 1 URL).
+# json = "/absolute/path/to/songs.json"
+
+# Keep .temp files between runs to resume interrupted downloads (default: false).
+continue = false
+
+# Metadata exclusions (default: false — include everything).
+# Each option accepts either:
+# 1. true / false        — apply globally to all songs (must be lowercase)
+# 2. ["id1", "id2"]      — exclude only specific YouTube video IDs
+no_title = ["1-iKwZKc7Ok"]
+no_artist = ["1-iKwZKc7Ok", "FXovf5dsRTw"]
+no_album = true
+no_cover = false
+no_lyrics = false
+```
+
+## Troubleshooting
+##### `Requested format is not available. Use --list-formats for a list of available formats`
+Make sure `deno` is installed and in PATH, or another JS runtime if you know what you are doing.
+##### `Can't connect to HTTPS URL because the SSL module is not available.`
+Your `uv` package manager is using system managed Python. Switch to a `uv`-self managed install instead:
+``` bash
+uv tool install --managed-python --reinstall git+https://github.com/pepershukov/ytm-dl
 ```
