@@ -93,8 +93,6 @@ def download_tracks(
                 "mp3",
                 "--audio-quality",
                 "0",
-                "-t",
-                "sleep",
                 "-f",
                 "bestaudio/best",
                 "--continue" if config.continue_download else "--no-continue",
