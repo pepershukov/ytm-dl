@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ytm-dl"
-version = "10.1.0"
+version = "10.2.0"
 description = "Command-line downloader and sync tool for YouTube Music playlists, albums, and tracks"
 readme = "README.md"
 license = { file = "LICENSE" }
