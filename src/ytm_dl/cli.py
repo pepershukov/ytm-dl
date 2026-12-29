@@ -44,7 +44,9 @@ def main() -> None:
     general = parser.add_argument_group("General options")
     general.add_argument("--config", metavar="FILE", help="path to TOML config file")
     general.add_argument(
-        "--output", metavar="DIR", help="root output folder (default: ~/Music/ytm-dl/songs)"
+        "--output",
+        metavar="DIR",
+        help=f"root output folder (default: ~/Music/{PACKAGE_NAME}/songs)",
     )
     general.add_argument(
         "--mode",
@@ -83,6 +85,10 @@ def main() -> None:
         ("--no-title", "no_title", "title"),
         ("--no-artist", "no_artist", "artist/album artist"),
         ("--no-album", "no_album", "album"),
+        ("--no-track-num", "no_track_num", "track number (and total)"),
+        ("--no-disc-num", "no_disc_num", "disc number"),
+        ("--no-year", "no_year", "release year/date"),
+        ("--no-genre", "no_genre", "genre"),
         ("--no-cover", "no_cover", "cover art"),
         ("--no-lyrics", "no_lyrics", "lyrics"),
     ):
@@ -99,7 +105,8 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.update:
-        url = "https://api.github.com/repos/pepershukov/ytm-dl/releases/latest"
+        repo = f"pepershukov/{PACKAGE_NAME}"
+        url = f"https://api.github.com/repos/{repo}/releases/latest"
         req = urllib.request.Request(
             url,
             headers={
@@ -122,7 +129,7 @@ def main() -> None:
         if latest_tag.lstrip("v") != __version__.lstrip("v"):
             print(f"Update available: v{__version__.lstrip('v')} -> {latest_tag}")
             print(f"Upgrade with: uv tool upgrade {PACKAGE_NAME}")
-            print(f"Release notes: https://github.com/pepershukov/ytm-dl/releases/tag/{latest_tag}")
+            print(f"Release notes: https://github.com/{repo}/releases/tag/{latest_tag}")
         else:
             print(f"You are running the latest version (v{__version__.lstrip('v')}).")
         sys.exit(0)
@@ -142,6 +149,10 @@ def main() -> None:
             no_title=args.no_title,
             no_artist=args.no_artist,
             no_album=args.no_album,
+            no_track_num=args.no_track_num,
+            no_disc_num=args.no_disc_num,
+            no_year=args.no_year,
+            no_genre=args.no_genre,
             no_cover=args.no_cover,
             no_lyrics=args.no_lyrics,
         )

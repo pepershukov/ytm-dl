@@ -56,7 +56,7 @@ def write_tags(
             tags.delall("TALB")
             tags.add(TALB(encoding=Encoding.UTF8, text=[album]))
 
-    if track.track_number is not None:
+    if not options.no_track_num and track.track_number is not None:
         track_str = (
             f"{track.track_number}/{track.track_total}"
             if track.track_total is not None
@@ -65,15 +65,15 @@ def write_tags(
         tags.delall("TRCK")
         tags.add(TRCK(encoding=Encoding.UTF8, text=[track_str]))
 
-    if track.disc_number is not None:
+    if not options.no_disc_num and track.disc_number is not None:
         tags.delall("TPOS")
         tags.add(TPOS(encoding=Encoding.UTF8, text=[str(track.disc_number)]))
 
-    if track.year:
+    if not options.no_year and track.year:
         tags.delall("TDRC")
         tags.add(TDRC(encoding=Encoding.UTF8, text=[str(track.year)]))
 
-    if track.genres:
+    if not options.no_genre and track.genres:
         tags.delall("TCON")
         tags.add(TCON(encoding=Encoding.UTF8, text=track.genres))
 

@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import PACKAGE_NAME
+
 VALID_MODES = frozenset({"t", "d", "s", "m", "j"})
-DEFAULT_OUTPUT_DIR = Path.home() / "Music" / "ytm-dl" / "songs"
+DEFAULT_OUTPUT_DIR = Path.home() / "Music" / PACKAGE_NAME / "songs"
 
 FilterRule = bool | frozenset[str]
 
@@ -21,6 +23,10 @@ class TrackOptions:
     no_title: bool
     no_artist: bool
     no_album: bool
+    no_track_num: bool
+    no_disc_num: bool
+    no_year: bool
+    no_genre: bool
     no_cover: bool
     no_lyrics: bool
 
@@ -39,6 +45,10 @@ class Config:
     no_title: FilterRule = False
     no_artist: FilterRule = False
     no_album: FilterRule = False
+    no_track_num: FilterRule = False
+    no_disc_num: FilterRule = False
+    no_year: FilterRule = False
+    no_genre: FilterRule = False
     no_cover: FilterRule = False
     no_lyrics: FilterRule = False
 
@@ -47,6 +57,10 @@ class Config:
             no_title=_matches(self.no_title, video_id),
             no_artist=_matches(self.no_artist, video_id),
             no_album=_matches(self.no_album, video_id),
+            no_track_num=_matches(self.no_track_num, video_id),
+            no_disc_num=_matches(self.no_disc_num, video_id),
+            no_year=_matches(self.no_year, video_id),
+            no_genre=_matches(self.no_genre, video_id),
             no_cover=_matches(self.no_cover, video_id),
             no_lyrics=_matches(self.no_lyrics, video_id),
         )
@@ -143,6 +157,10 @@ def build_config(
     no_title: str | None = None,
     no_artist: str | None = None,
     no_album: str | None = None,
+    no_track_num: str | None = None,
+    no_disc_num: str | None = None,
+    no_year: str | None = None,
+    no_genre: str | None = None,
     no_cover: str | None = None,
     no_lyrics: str | None = None,
 ) -> Config:
@@ -156,7 +174,7 @@ def build_config(
             cfg_base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
         else:
             cfg_base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-        toml_target = cfg_base / "ytm-dl" / "config.toml"
+        toml_target = cfg_base / PACKAGE_NAME / "config.toml"
 
     if config_file or toml_target.is_file():
         try:
@@ -235,6 +253,10 @@ def build_config(
         no_title=_pick_filter(no_title, "no_title"),
         no_artist=_pick_filter(no_artist, "no_artist"),
         no_album=_pick_filter(no_album, "no_album"),
+        no_track_num=_pick_filter(no_track_num, "no_track_num"),
+        no_disc_num=_pick_filter(no_disc_num, "no_disc_num"),
+        no_year=_pick_filter(no_year, "no_year"),
+        no_genre=_pick_filter(no_genre, "no_genre"),
         no_cover=_pick_filter(no_cover, "no_cover"),
         no_lyrics=_pick_filter(no_lyrics, "no_lyrics"),
     )

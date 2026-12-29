@@ -33,11 +33,13 @@ ytm-dl
 ## Usage
 ```
 usage: ytm-dl [-h] [-v] [-u] [--config FILE] [--output DIR] [--mode MODES]
-               [--cookies-from-browser BROWSER] [--cookies FILE]
-               [--yt-dlp FILE] [--ffmpeg DIR] [--json FILE] [--continue]
-               [--no-title [id,id]] [--no-artist [id,id]] [--no-album [id,id]]
-               [--no-cover [id,id]] [--no-lyrics [id,id]]
-               [URL ...]
+              [--cookies-from-browser BROWSER] [--cookies FILE]
+              [--yt-dlp FILE] [--ffmpeg DIR] [--json FILE] [--continue]
+              [--no-title [id,id]] [--no-artist [id,id]] [--no-album [id,id]]
+              [--no-track-num [id,id]] [--no-disc-num [id,id]]
+              [--no-year [id,id]] [--no-genre [id,id]] [--no-cover [id,id]]
+              [--no-lyrics [id,id]]
+              [URL ...]
 
 Command-line downloader and sync tool for YouTube Music playlists, albums, and
 tracks.
@@ -68,6 +70,12 @@ Metadata exclusion options:
   --no-title [id,id]    exclude title metadata
   --no-artist [id,id]   exclude artist/album artist metadata
   --no-album [id,id]    exclude album metadata
+  --no-track-num [id,id]
+                        exclude track number (and total) metadata
+  --no-disc-num [id,id]
+                        exclude disc number metadata
+  --no-year [id,id]     exclude release year/date metadata
+  --no-genre [id,id]    exclude genre metadata
   --no-cover [id,id]    exclude cover art metadata
   --no-lyrics [id,id]   exclude lyrics metadata
 ```
@@ -149,6 +157,10 @@ no_artist = ["1-iKwZKc7Ok", "FXovf5dsRTw"]
 no_album = true
 no_cover = false
 no_lyrics = false
+no_track_num = false
+no_disc_num = false
+no_year = false
+no_genre = false
 ```
 
 ## Troubleshooting

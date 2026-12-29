@@ -14,7 +14,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from . import __version__
+from . import PACKAGE_NAME, __version__
 
 _YTDLP_RELEASE_BASE = "https://github.com/yt-dlp/yt-dlp/releases/latest/download"
 _YTDLP_ASSETS: dict[tuple[str, str], str] = {
@@ -61,14 +61,14 @@ def _has_ffmpeg_pair(directory: Path) -> bool:
 
 
 def _download_file(url: str, dest: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": f"ytm-dl/{__version__}"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"{PACKAGE_NAME}/{__version__}"})
     with urllib.request.urlopen(req, timeout=120) as resp, dest.open("wb") as out:
         while chunk := resp.read(65536):
             out.write(chunk)
 
 
 def _lookup_sha256(sums_url: str, filename: str) -> str:
-    req = urllib.request.Request(sums_url, headers={"User-Agent": f"ytm-dl/{__version__}"})
+    req = urllib.request.Request(sums_url, headers={"User-Agent": f"{PACKAGE_NAME}/{__version__}"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         text = resp.read().decode("utf-8")
     for line in text.splitlines():
@@ -119,7 +119,7 @@ def resolve_dependencies(
         data_base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
     else:
         data_base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    bin_dir = data_base / "ytm-dl" / "bin"
+    bin_dir = data_base / PACKAGE_NAME / "bin"
 
     yt_dlp_path: Path | None = None
     yt_dlp_managed = False
