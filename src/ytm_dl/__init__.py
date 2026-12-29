@@ -7,4 +7,4 @@ PACKAGE_NAME = "ytm-dl"
 try:
     __version__ = version(PACKAGE_NAME)
 except PackageNotFoundError:
-    __version__ = "10.0.0"
+    __version__ = "10.1.0"
