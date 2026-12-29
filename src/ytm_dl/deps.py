@@ -21,21 +21,18 @@ _YTDLP_ASSETS: dict[tuple[str, str], str] = {
     ("windows", "amd64"): "yt-dlp.exe",
     ("linux", "amd64"): "yt-dlp_linux",
     ("linux", "arm64"): "yt-dlp_linux_aarch64",
-    ("macos", "arm64"): "yt-dlp_macos",
-}
+    ("macos", "arm64"): "yt-dlp_macos"}
 
 _BTBN_RELEASE_BASE = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"
 _FFMPEG_ASSETS: dict[tuple[str, str], str] = {
     ("windows", "amd64"): "ffmpeg-master-latest-win64-gpl.zip",
     ("linux", "amd64"): "ffmpeg-master-latest-linux64-gpl.tar.xz",
-    ("linux", "arm64"): "ffmpeg-master-latest-linuxarm64-gpl.tar.xz",
-}
+    ("linux", "arm64"): "ffmpeg-master-latest-linuxarm64-gpl.tar.xz"}
 
 _INSTALL_HINTS: dict[str, str] = {
     "windows": "winget install yt-dlp.yt-dlp Gyan.FFmpeg",
     "macos": "brew install yt-dlp ffmpeg",
-    "linux": "Install yt-dlp and ffmpeg via your distro package manager or GitHub releases.",
-}
+    "linux": "Install yt-dlp and ffmpeg via your distro package manager or GitHub releases."}
 
 
 class DependencyError(Exception):
@@ -55,9 +52,7 @@ def _exe_name(base: str) -> str:
 
 
 def _has_ffmpeg_pair(directory: Path) -> bool:
-    return (directory / _exe_name("ffmpeg")).is_file() and (
-        directory / _exe_name("ffprobe")
-    ).is_file()
+    return (directory / _exe_name("ffmpeg")).is_file() and (directory / _exe_name("ffprobe")).is_file()
 
 
 def _download_file(url: str, dest: Path) -> None:
@@ -88,9 +83,7 @@ def _verify_sha256(path: Path, expected: str) -> None:
             h.update(chunk)
     actual = h.hexdigest().lower()
     if actual != expected.lower():
-        raise DependencyError(
-            f"SHA-256 mismatch for {path.name}: expected {expected}, got {actual}."
-        )
+        raise DependencyError(f"SHA-256 mismatch for {path.name}: expected {expected}, got {actual}.")
 
 
 def _make_executable(path: Path) -> None:
@@ -103,8 +96,7 @@ def _make_executable(path: Path) -> None:
             ["xattr", "-d", "com.apple.quarantine", str(path)],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            check=False,
-        )
+            check=False)
 
 
 def resolve_dependencies(
@@ -112,8 +104,7 @@ def resolve_dependencies(
     need_yt_dlp: bool,
     need_ffmpeg: bool,
     explicit_yt_dlp: Path | None,
-    explicit_ffmpeg_dir: Path | None,
-) -> Dependencies:
+    explicit_ffmpeg_dir: Path | None) -> Dependencies:
     """Locate required binaries (explicit -> PATH -> app bin dir) and prompt once if missing."""
     if os.name == "nt":
         data_base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
@@ -142,10 +133,7 @@ def resolve_dependencies(
     if need_ffmpeg:
         if explicit_ffmpeg_dir is not None:
             if not _has_ffmpeg_pair(explicit_ffmpeg_dir):
-                raise DependencyError(
-                    f"Both '{_exe_name('ffmpeg')}' and '{_exe_name('ffprobe')}' "
-                    f"must exist in {explicit_ffmpeg_dir}."
-                )
+                raise DependencyError(f"Both '{_exe_name('ffmpeg')}' and '{_exe_name('ffprobe')}' must exist in {explicit_ffmpeg_dir}.")
             ffmpeg_dir, ffmpeg_found, ffmpeg_managed = explicit_ffmpeg_dir, True, False
         else:
             ff_path = shutil.which("ffmpeg")
@@ -153,9 +141,7 @@ def resolve_dependencies(
             if ff_path and fp_path:
                 ff_parent = Path(ff_path).resolve().parent
                 fp_parent = Path(fp_path).resolve().parent
-                ffmpeg_managed = (
-                    ff_parent == bin_dir.resolve() and fp_parent == bin_dir.resolve()
-                )
+                ffmpeg_managed = ff_parent == bin_dir.resolve() and fp_parent == bin_dir.resolve()
                 ffmpeg_dir = ff_parent if ff_parent == fp_parent else None
                 ffmpeg_found = True
             elif _has_ffmpeg_pair(bin_dir):
@@ -194,23 +180,16 @@ def resolve_dependencies(
             item
             for item in missing
             if (item == "yt-dlp" and key in _YTDLP_ASSETS)
-            or (item == "ffmpeg/ffprobe" and key in _FFMPEG_ASSETS)
-        ]
+            or (item == "ffmpeg/ffprobe" and key in _FFMPEG_ASSETS)]
         unavailable = [item for item in missing if item not in downloadable]
 
         if unavailable:
-            raise DependencyError(
-                f"Missing {', '.join(unavailable)} (auto-download unavailable for "
-                f"{os_key}/{arch_key}). Install manually: {hint}"
-            )
+            raise DependencyError(f"Missing {', '.join(unavailable)} (auto-download unavailable for {os_key}/{arch_key}). Install manually: {hint}")
 
-        answer = input(
-            f"Missing {', '.join(downloadable)}. Download into {bin_dir}? [y/N]: "
-        ).strip().lower()
+        answer = input(f"Missing {', '.join(downloadable)}. Download into {bin_dir}? [y/N]: "
+            ).strip().lower()
         if answer not in {"y", "yes"}:
-            raise DependencyError(
-                f"Required dependencies not installed ({', '.join(downloadable)}). {hint}"
-            )
+            raise DependencyError(f"Required dependencies not installed ({', '.join(downloadable)}). {hint}")
 
         try:
             if "yt-dlp" in downloadable:
@@ -271,10 +250,7 @@ def resolve_dependencies(
 
                     missing_bins = wanted - extracted
                     if missing_bins:
-                        raise DependencyError(
-                            f"Archive {staged.name} did not contain expected binaries: "
-                            f"{', '.join(sorted(missing_bins))}"
-                        )
+                        raise DependencyError(f"Archive {staged.name} did not contain expected binaries: {', '.join(sorted(missing_bins))}")
                 print(f"Installed ffmpeg and ffprobe to {bin_dir}")
                 ffmpeg_dir = bin_dir
                 ffmpeg_managed = True
@@ -285,8 +261,7 @@ def resolve_dependencies(
         yt_dlp_path=yt_dlp_path,
         yt_dlp_managed=yt_dlp_managed,
         ffmpeg_dir=ffmpeg_dir,
-        ffmpeg_managed=ffmpeg_managed,
-    )
+        ffmpeg_managed=ffmpeg_managed)
 
 
 def check_yt_dlp_update(deps: Dependencies) -> None:
@@ -300,7 +275,4 @@ def check_yt_dlp_update(deps: Dependencies) -> None:
         if result.returncode != 0:
             print(f"Warning: yt-dlp update check exited with status {result.returncode}.")
     else:
-        print(
-            f"Note: Using external yt-dlp at {deps.yt_dlp_path}. "
-            "Keep it updated via your package manager or release source if downloads fail."
-        )
+        print(f"Note: Using external yt-dlp at {deps.yt_dlp_path}. Keep it updated via your package manager or release source if downloads fail.")

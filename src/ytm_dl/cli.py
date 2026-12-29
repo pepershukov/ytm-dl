@@ -23,64 +23,68 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         prog=PACKAGE_NAME,
         description="Command-line downloader and sync tool for YouTube Music playlists, albums, and tracks.",
-        allow_abbrev=False,
-    )
+        allow_abbrev=False)
     parser.add_argument(
-        "-v", "--version", action="version", version=f"{PACKAGE_NAME} {__version__}"
-    )
+        "-v",
+        "--version",
+        action="version",
+        version=f"{PACKAGE_NAME} {__version__}")
     parser.add_argument(
         "-u",
         "--update",
         action="store_true",
-        help="check GitHub for a newer release and exit",
-    )
+        help="check GitHub for a newer release and exit")
     parser.add_argument(
         "urls",
         nargs="*",
         metavar="URL",
-        help="YouTube Music playlist/album (?list=) or track (?v=) URL(s)",
-    )
+        help="YouTube Music playlist/album (?list=) or track (?v=) URL(s)")
 
     general = parser.add_argument_group("General options")
-    general.add_argument("--config", metavar="FILE", help="path to TOML config file")
+    general.add_argument(
+        "--config",
+        metavar="FILE",
+        help="path to TOML config file")
     general.add_argument(
         "--output",
         metavar="DIR",
-        help=f"root output folder (default: ~/Music/{PACKAGE_NAME}/songs)",
-    )
+        help=f"root output folder (default: ~/Music/{PACKAGE_NAME}/songs)")
     general.add_argument(
         "--mode",
         metavar="MODES",
-        help="combined mode flags: t (text), d (download), s (sync), m (manual), j (json)",
-    )
+        help="combined mode flags: t (text), d (download), s (sync), m (manual), j (json)")
     general.add_argument(
         "--cookies-from-browser",
         metavar="BROWSER",
-        help="browser name (optional :profile) for yt-dlp cookie extraction",
-    )
-    general.add_argument("--cookies", metavar="FILE", help="path to Netscape cookies.txt")
-    general.add_argument("--yt-dlp", dest="yt_dlp", metavar="FILE", help="explicit yt-dlp binary")
+        help="browser name (optional :profile) for yt-dlp cookie extraction")
     general.add_argument(
-        "--ffmpeg", metavar="DIR", help="explicit folder containing ffmpeg and ffprobe"
-    )
+        "--cookies",
+        metavar="FILE",
+        help="path to Netscape cookies.txt")
+    general.add_argument(
+        "--yt-dlp",
+        dest="yt_dlp",
+        metavar="FILE",
+        help="explicit yt-dlp binary")
+    general.add_argument(
+        "--ffmpeg",
+        metavar="DIR",
+        help="explicit folder containing ffmpeg and ffprobe")
     general.add_argument(
         "--json",
         dest="json_file",
         metavar="FILE",
-        help="existing metadata JSON file (single-URL runs only)",
-    )
+        help="existing metadata JSON file (single-URL runs only)")
     general.add_argument(
         "--continue",
         dest="continue_download",
         action="store_true",
         default=None,
-        help="keep .temp files between runs to resume partial downloads",
-    )
+        help="keep .temp files between runs to resume partial downloads")
 
     music = parser.add_argument_group(
         "Metadata exclusion options",
-        "Omitted = false (include all). Bare flag = exclude globally. Comma-separated IDs = exclude per song.",
-    )
+        "Omitted = false (include all). Bare flag = exclude globally. Comma-separated IDs = exclude per song.")
     for flag, dest, label in (
         ("--no-title", "no_title", "title"),
         ("--no-artist", "no_artist", "artist/album artist"),
@@ -90,8 +94,7 @@ def main() -> None:
         ("--no-year", "no_year", "release year/date"),
         ("--no-genre", "no_genre", "genre"),
         ("--no-cover", "no_cover", "cover art"),
-        ("--no-lyrics", "no_lyrics", "lyrics"),
-    ):
+        ("--no-lyrics", "no_lyrics", "lyrics")):
         music.add_argument(
             flag,
             dest=dest,
@@ -99,8 +102,7 @@ def main() -> None:
             const="true",
             default=None,
             metavar="id,id",
-            help=f"exclude {label} metadata",
-        )
+            help=f"exclude {label} metadata")
 
     args = parser.parse_args()
 
@@ -111,9 +113,7 @@ def main() -> None:
             url,
             headers={
                 "User-Agent": f"{PACKAGE_NAME}/{__version__}",
-                "Accept": "application/vnd.github+json",
-            },
-        )
+                "Accept": "application/vnd.github+json"})
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
@@ -154,8 +154,7 @@ def main() -> None:
             no_year=args.no_year,
             no_genre=args.no_genre,
             no_cover=args.no_cover,
-            no_lyrics=args.no_lyrics,
-        )
+            no_lyrics=args.no_lyrics)
 
         start = time.perf_counter()
 
@@ -168,9 +167,8 @@ def main() -> None:
 
         mode = config.mode
         while not mode:
-            raw = input(
-                "Select mode(s) [t=text, d=download, s=sync, m=manual, j=json]: "
-            ).strip().lower()
+            raw = input("Select mode(s) [t=text, d=download, s=sync, m=manual, j=json]: "
+                ).strip().lower()
             chars = set(raw.replace(",", "").replace(" ", ""))
             if chars and chars <= VALID_MODES:
                 mode = frozenset(chars)
@@ -188,8 +186,7 @@ def main() -> None:
             need_yt_dlp=need_yt_dlp,
             need_ffmpeg=need_ffmpeg,
             explicit_yt_dlp=config.yt_dlp_path,
-            explicit_ffmpeg_dir=config.ffmpeg_dir,
-        )
+            explicit_ffmpeg_dir=config.ffmpeg_dir)
 
         if need_download:
             check_yt_dlp_update(deps)
@@ -222,8 +219,7 @@ def main() -> None:
                     target,
                     deps.yt_dlp_path,  # type: ignore[arg-type]
                     config,
-                    enrich_all=enrich_all,
-                )
+                    enrich_all=enrich_all)
                 tracks_by_id = {track.video_id: track for track in metadata.tracks}
 
                 if "j" in effective_mode:
@@ -245,8 +241,7 @@ def main() -> None:
                             track_ids=chosen_ids,
                             config=config,
                             deps=deps,
-                            resolver=resolver,
-                        )
+                            resolver=resolver)
                 elif "d" in effective_mode:
                     if not metadata.tracks:
                         print("Warning: No tracks to download.")
@@ -257,8 +252,7 @@ def main() -> None:
                             track_ids=None,
                             config=config,
                             deps=deps,
-                            resolver=resolver,
-                        )
+                            resolver=resolver)
 
                 if track_failures:
                     failed_tracks[url] = track_failures

@@ -16,8 +16,7 @@ from mutagen.id3 import (
     TPOS,
     TRCK,
     USLT,
-    Encoding,
-)
+    Encoding)
 
 from .config import TrackOptions
 from .lyrics import LyricsResult
@@ -30,8 +29,7 @@ def write_tags(
     options: TrackOptions,
     *,
     cover_path: Path | None = None,
-    lyrics: LyricsResult | None = None,
-) -> None:
+    lyrics: LyricsResult | None = None) -> None:
     """Write ID3v2.4 metadata frames in a single pass."""
     try:
         tags = ID3(mp3_path)
@@ -57,11 +55,7 @@ def write_tags(
             tags.add(TALB(encoding=Encoding.UTF8, text=[album]))
 
     if not options.no_track_num and track.track_number is not None:
-        track_str = (
-            f"{track.track_number}/{track.track_total}"
-            if track.track_total is not None
-            else str(track.track_number)
-        )
+        track_str = f"{track.track_number}/{track.track_total}" if track.track_total is not None else str(track.track_number)
         tags.delall("TRCK")
         tags.add(TRCK(encoding=Encoding.UTF8, text=[track_str]))
 
@@ -79,48 +73,36 @@ def write_tags(
 
     if not options.no_cover and cover_path is not None and cover_path.is_file():
         tags.delall("APIC")
-        tags.add(
-            APIC(
+        tags.add(APIC(
                 encoding=Encoding.UTF8,
                 mime="image/jpeg",
                 type=3,
                 desc="Cover",
-                data=cover_path.read_bytes(),
-            )
-        )
+                data=cover_path.read_bytes()))
 
     if not options.no_lyrics and lyrics is not None:
         tags.delall("SYLT")
         tags.delall("USLT")
         if lyrics.synced:
-            tags.add(
-                SYLT(
+            tags.add(SYLT(
                     encoding=Encoding.UTF8,
                     lang="und",
                     format=2,
                     type=1,
                     desc="",
-                    text=lyrics.synced,
-                )
-            )
+                    text=lyrics.synced))
             plain_text = "\n".join(text.strip() for text, _ in lyrics.synced).strip()
             if plain_text:
-                tags.add(
-                    USLT(
+                tags.add(USLT(
                         encoding=Encoding.UTF8,
                         lang="und",
                         desc="",
-                        text=plain_text,
-                    )
-                )
+                        text=plain_text))
         elif lyrics.plain:
-            tags.add(
-                USLT(
+            tags.add(USLT(
                     encoding=Encoding.UTF8,
                     lang="und",
                     desc="",
-                    text=lyrics.plain,
-                )
-            )
+                    text=lyrics.plain))
 
     tags.save(mp3_path, v2_version=4)

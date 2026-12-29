@@ -41,8 +41,7 @@ class Track:
             "disc_number": self.disc_number,
             "year": self.year,
             "genres": self.genres,
-            "source": self.source,
-        }
+            "source": self.source}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Track:
@@ -55,8 +54,7 @@ class Track:
             artists = [
                 a["name"] if isinstance(a, dict) and a.get("name") else str(a)
                 for a in raw_artists
-                if a
-            ]
+                if a]
         else:
             artists = []
 
@@ -77,8 +75,7 @@ class Track:
             disc_number=_to_int(data.get("disc_number")),
             year=str(data["year"]) if data.get("year") else None,
             genres=genres,
-            source=str(data.get("source") or "yt-dlp"),
-        )
+            source=str(data.get("source") or "yt-dlp"))
 
 
 @dataclass
@@ -93,8 +90,7 @@ class PlaylistMetadata:
             "target_id": self.target_id,
             "kind": self.kind,
             "title": self.title,
-            "tracks": [track.to_dict() for track in self.tracks],
-        }
+            "tracks": [track.to_dict() for track in self.tracks]}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], target: Target) -> PlaylistMetadata:
@@ -106,8 +102,7 @@ class PlaylistMetadata:
             target_id=str(data.get("target_id") or target.target_id),
             kind=str(data.get("kind") or target.kind),
             title=str(data["title"]) if data.get("title") else None,
-            tracks=tracks,
-        )
+            tracks=tracks)
 
 
 def _to_int(value: Any) -> int | None:
@@ -126,8 +121,7 @@ def _split_names(value: Any) -> list[str]:
         return [
             item["name"].strip() if isinstance(item, dict) and item.get("name") else str(item).strip()
             for item in value
-            if item
-        ]
+            if item]
     if isinstance(value, str):
         return [part.strip() for part in value.split(",") if part.strip()]
     return []
@@ -140,8 +134,7 @@ def track_from_ytdlp_info(info: dict[str, Any]) -> Track:
         or info.get("artist")
         or info.get("creator")
         or info.get("uploader")
-        or info.get("channel")
-    )
+        or info.get("channel"))
     genres = _split_names(info.get("genres") or info.get("genre"))
     album_artist = info.get("album_artist")
     if isinstance(album_artist, list):
@@ -167,8 +160,7 @@ def track_from_ytdlp_info(info: dict[str, Any]) -> Track:
         disc_number=_to_int(info.get("disc_number")),
         year=year,
         genres=genres,
-        source="yt-dlp",
-    )
+        source="yt-dlp")
 
 
 def merge_tracks(primary: Track, fallback: Track) -> Track:
@@ -185,8 +177,7 @@ def merge_tracks(primary: Track, fallback: Track) -> Track:
         year=primary.year or fallback.year,
         genres=primary.genres or fallback.genres,
         source=primary.source,
-        lyrics_browse_id=primary.lyrics_browse_id or fallback.lyrics_browse_id,
-    )
+        lyrics_browse_id=primary.lyrics_browse_id or fallback.lyrics_browse_id)
 
 
 def _run_ytdlp_json(
@@ -197,8 +188,7 @@ def _run_ytdlp_json(
         "--no-warnings",
         "-J",
         "--ignore-errors",
-        *config.cookie_args(),
-    ]
+        *config.cookie_args()]
     if flat_playlist:
         cmd.append("--flat-playlist")
     else:
@@ -210,8 +200,7 @@ def _run_ytdlp_json(
         capture_output=True,
         text=True,
         encoding="utf-8",
-        check=False,
-    )
+        check=False)
     if result.returncode != 0 or not result.stdout.strip():
         stderr_msg = result.stderr.strip() or f"exit code {result.returncode}"
         raise MetadataError(f"yt-dlp failed for {url}: {stderr_msg}")
@@ -239,8 +228,9 @@ class MetadataResolver:
         return self._album_cache[album_id]
 
     def _track_from_album_entry(
-        self, entry: dict[str, Any], album_data: dict[str, Any]
-    ) -> Track | None:
+        self,
+        entry: dict[str, Any],
+        album_data: dict[str, Any]) -> Track | None:
         video_id = entry.get("videoId")
         if not video_id:
             return None
@@ -255,8 +245,7 @@ class MetadataResolver:
             track_number=_to_int(entry.get("trackNumber")),
             track_total=total or None,
             year=str(album_data["year"]) if album_data.get("year") else None,
-            source="ytmusicapi",
-        )
+            source="ytmusicapi")
 
     def _track_from_ytm_item(self, item: dict[str, Any]) -> Track | None:
         video_id = item.get("videoId")
@@ -273,8 +262,7 @@ class MetadataResolver:
             artists=_split_names(item.get("artists")),
             album=str(album_name) if album_name else None,
             year=str(item["year"]) if item.get("year") else None,
-            source="ytmusicapi",
-        )
+            source="ytmusicapi")
 
         if album_id:
             album_data = self._get_album(str(album_id))
@@ -318,8 +306,7 @@ class MetadataResolver:
                 publish_date = (
                     song_data.get("microformat", {})
                     .get("microformatDataRenderer", {})
-                    .get("publishDate")
-                )
+                    .get("publishDate"))
                 if publish_date:
                     ytm_track.year = str(publish_date)
             except Exception:
@@ -334,24 +321,20 @@ class MetadataResolver:
         yt_dlp_path: Path,
         config: Config,
         *,
-        enrich_all: bool,
-    ) -> PlaylistMetadata:
+        enrich_all: bool) -> PlaylistMetadata:
         if config.json_path is not None:
             raw = json.loads(config.json_path.read_text(encoding="utf-8"))
             return PlaylistMetadata.from_dict(raw, target)
 
         if target.kind == "track":
-            info = _run_ytdlp_json(
-                yt_dlp_path, target.url, config, flat_playlist=False
-            )
+            info = _run_ytdlp_json(yt_dlp_path, target.url, config, flat_playlist=False)
             fallback = track_from_ytdlp_info(info)
             enriched = self.enrich_track(fallback)
             return PlaylistMetadata(
                 target_id=target.target_id,
                 kind="track",
                 title=enriched.title,
-                tracks=[enriched],
-            )
+                tracks=[enriched])
 
         info = _run_ytdlp_json(yt_dlp_path, target.url, config, flat_playlist=True)
         entries = info.get("entries") or []
@@ -428,5 +411,4 @@ class MetadataResolver:
             target_id=target.target_id,
             kind="playlist",
             title=ytm_title or info.get("title"),
-            tracks=tracks,
-        )
+            tracks=tracks)

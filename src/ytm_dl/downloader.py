@@ -12,11 +12,6 @@ from .metadata import MetadataResolver, Track, merge_tracks, track_from_ytdlp_in
 from .tagger import write_tags
 from .urls import Target
 
-_SQUARE_CROP_PPA = (
-    'ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg '
-    '-vf "crop=\'if(gt(ih,iw),iw,ih)\':\'if(gt(iw,ih),ih,iw)\'"'
-)
-
 
 def _remove_if_exists(path: Path) -> None:
     try:
@@ -52,8 +47,7 @@ def download_tracks(
     track_ids: list[str] | None,
     config: Config,
     deps: Dependencies,
-    resolver: MetadataResolver,
-) -> list[str]:
+    resolver: MetadataResolver) -> list[str]:
     """Download, tag, and move tracks one by one.
 
     If track_ids is None (download mode), only missing tracks are fetched.
@@ -106,30 +100,23 @@ def download_tracks(
                 "--continue" if config.continue_download else "--no-continue",
                 "-o",
                 "%(id)s.%(ext)s",
-                *config.cookie_args(),
-            ]
+                *config.cookie_args()]
             if deps.ffmpeg_dir is not None:
                 cmd.extend(["--ffmpeg-location", str(deps.ffmpeg_dir)])
             if not options.no_cover:
-                cmd.extend(
-                    [
-                        "--write-thumbnail",
-                        "--convert-thumbnails",
-                        "jpg",
-                        "--ppa",
-                        _SQUARE_CROP_PPA,
-                    ]
-                )
+                cmd.extend([
+                    "--write-thumbnail",
+                    "--convert-thumbnails",
+                    "jpg",
+                    "--ppa",
+                    'ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -vf "crop=\'if(gt(ih,iw),iw,ih)\':\'if(gt(iw,ih),ih,iw)\'"'])
             cmd.extend(["--", f"https://music.youtube.com/watch?v={video_id}"])
 
             result = subprocess.run(cmd, cwd=temp_dir, check=False)
 
             mp3_temp = temp_dir / f"{video_id}.mp3"
             if result.returncode != 0 or not mp3_temp.is_file():
-                print(
-                    f"Error: Failed to download {video_id} "
-                    f"(yt-dlp exit code {result.returncode})."
-                )
+                print(f"Error: Failed to download {video_id} (yt-dlp exit code {result.returncode}).")
                 failed_ids.append(video_id)
                 if not config.continue_download:
                     _cleanup_track_temp(temp_dir, video_id)
@@ -143,11 +130,7 @@ def download_tracks(
                 try:
                     info = json.loads(info_temp.read_text(encoding="utf-8"))
                     fallback = track_from_ytdlp_info(info)
-                    track = (
-                        merge_tracks(track, fallback)
-                        if track.source == "ytmusicapi"
-                        else fallback
-                    )
+                    track = merge_tracks(track, fallback) if track.source == "ytmusicapi" else fallback
                 except (OSError, json.JSONDecodeError):
                     pass
 
@@ -156,9 +139,7 @@ def download_tracks(
 
             lyrics = LyricsResult()
             if not options.no_lyrics:
-                lyrics = fetch_lyrics(
-                    resolver.ytm, video_id, browse_id=track.lyrics_browse_id
-                )
+                lyrics = fetch_lyrics(resolver.ytm, video_id, browse_id=track.lyrics_browse_id)
 
             try:
                 write_tags(
@@ -166,8 +147,7 @@ def download_tracks(
                     track,
                     options,
                     cover_path=cover_path,
-                    lyrics=lyrics,
-                )
+                    lyrics=lyrics)
 
                 dest_mp3 = target.output_dir / f"{video_id}.mp3"
                 dest_lrc = target.output_dir / f"{video_id}.lrc"

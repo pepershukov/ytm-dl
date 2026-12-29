@@ -62,8 +62,7 @@ class Config:
             no_year=_matches(self.no_year, video_id),
             no_genre=_matches(self.no_genre, video_id),
             no_cover=_matches(self.no_cover, video_id),
-            no_lyrics=_matches(self.no_lyrics, video_id),
-        )
+            no_lyrics=_matches(self.no_lyrics, video_id))
 
     def cookie_args(self) -> list[str]:
         if self.cookies_from_browser:
@@ -96,9 +95,7 @@ def _parse_mode(raw: Any) -> frozenset[str]:
 
     invalid = chars - VALID_MODES
     if invalid:
-        raise ConfigError(
-            f"Unknown mode(s): {', '.join(sorted(invalid))}. Allowed: t, d, s, m, j."
-        )
+        raise ConfigError(f"Unknown mode(s): {', '.join(sorted(invalid))}. Allowed: t, d, s, m, j.")
     return frozenset(chars)
 
 
@@ -162,8 +159,7 @@ def build_config(
     no_year: str | None = None,
     no_genre: str | None = None,
     no_cover: str | None = None,
-    no_lyrics: str | None = None,
-) -> Config:
+    no_lyrics: str | None = None) -> Config:
     """Merge config.toml and CLI values with precedence: CLI > TOML > defaults."""
     if config_file:
         toml_target = _expand_path(config_file)
@@ -206,9 +202,7 @@ def build_config(
         resolved_browser = _opt_str(data.get("cookies_from_browser"))
         resolved_cookies = _opt_str(data.get("cookies"))
         if resolved_browser and resolved_cookies:
-            raise ConfigError(
-                "config.toml sets both 'cookies_from_browser' and 'cookies'; keep only one."
-            )
+            raise ConfigError("config.toml sets both 'cookies_from_browser' and 'cookies'; keep only one.")
 
     cookies_path = _expand_path(resolved_cookies) if resolved_cookies else None
     if cookies_path is not None and not cookies_path.is_file():
@@ -229,9 +223,7 @@ def build_config(
     if json_path is not None and not json_path.is_file():
         raise ConfigError(f"JSON metadata file not found: {json_path}")
 
-    raw_continue = (
-        continue_download if continue_download is not None else data.get("continue", False)
-    )
+    raw_continue = continue_download if continue_download is not None else data.get("continue", False)
     if not isinstance(raw_continue, bool):
         raise ConfigError("'continue' must be a boolean in config.toml.")
 
@@ -258,5 +250,4 @@ def build_config(
         no_year=_pick_filter(no_year, "no_year"),
         no_genre=_pick_filter(no_genre, "no_genre"),
         no_cover=_pick_filter(no_cover, "no_cover"),
-        no_lyrics=_pick_filter(no_lyrics, "no_lyrics"),
-    )
+        no_lyrics=_pick_filter(no_lyrics, "no_lyrics"))

@@ -46,9 +46,7 @@ def parse_url(raw_url: str, output_root: Path) -> Target:
         raise ValueError(f"URL must start with http:// or https://: {cleaned!r}")
 
     if parsed.path.startswith("/browse/"):
-        raise ValueError(
-            f"'/browse/' URLs are not supported; pass a '?list=' or '?v=' URL instead: {cleaned!r}"
-        )
+        raise ValueError(f"'/browse/' URLs are not supported; pass a '?list=' or '?v=' URL instead: {cleaned!r}")
 
     params = parse_qs(parsed.query)
     video_ids = params.get("v")
@@ -62,8 +60,7 @@ def parse_url(raw_url: str, output_root: Path) -> Target:
             kind="track",
             target_id=video_id,
             url=f"https://music.youtube.com/watch?v={video_id}",
-            output_dir=output_root,
-        )
+            output_dir=output_root)
 
     if list_ids:
         list_id = list_ids[0].strip()
@@ -73,7 +70,6 @@ def parse_url(raw_url: str, output_root: Path) -> Target:
             kind="playlist",
             target_id=list_id,
             url=f"https://music.youtube.com/playlist?list={list_id}",
-            output_dir=output_root / list_id,
-        )
+            output_dir=output_root / list_id)
 
     raise ValueError(f"URL must contain a '?v=' or '?list=' parameter: {cleaned!r}")

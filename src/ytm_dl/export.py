@@ -24,8 +24,7 @@ def format_table(rows: list[list[object]]) -> str:
     return tabulate.tabulate(
         rows,
         headers=["", "YouTube ID", "Title", "Artist", "Album"],
-        tablefmt="presto",
-    )
+        tablefmt="presto")
 
 
 def write_text(target: Target, tracks: list[Track], config: Config) -> None:
@@ -46,9 +45,7 @@ def choose_tracks(tracks: list[Track], config: Config) -> list[str]:
     print(f"\n{format_table(generate_table(tracks, config))}\n")
     max_index = len(tracks)
     while True:
-        raw = input(
-            f"Enter track numbers to download (1-{max_index}, e.g. 1-5,8,10): "
-        )
+        raw = input(f"Enter track numbers to download (1-{max_index}, e.g. 1-5,8,10): ")
         try:
             if not raw.strip():
                 raise ValueError("Enter at least one track number or range.")
@@ -65,18 +62,14 @@ def choose_tracks(tracks: list[Track], config: Config) -> list[str]:
                         raise ValueError(f"Invalid range: {token!r}")
                     start, end = int(bounds[0].strip()), int(bounds[1].strip())
                     if start < 1 or end > max_index or start > end:
-                        raise ValueError(
-                            f"Range {start}-{end} is out of bounds (valid: 1-{max_index})."
-                        )
+                        raise ValueError(f"Range {start}-{end} is out of bounds (valid: 1-{max_index}).")
                     indices.extend(range(start - 1, end))
                 else:
                     if not token.isdigit():
                         raise ValueError(f"Invalid track number: {token!r}")
                     num = int(token)
                     if num < 1 or num > max_index:
-                        raise ValueError(
-                            f"Track number {num} is out of bounds (valid: 1-{max_index})."
-                        )
+                        raise ValueError(f"Track number {num} is out of bounds (valid: 1-{max_index}).")
                     indices.append(num - 1)
 
             selected_indices = list(dict.fromkeys(indices))

@@ -25,8 +25,9 @@ def _extract_line(item: Any) -> tuple[str, int] | None:
 
 
 def fetch_lyrics(
-    ytm: Any, video_id: str, browse_id: str | None = None
-) -> LyricsResult:
+    ytm: Any,
+    video_id: str,
+    browse_id: str | None = None) -> LyricsResult:
     """Fetch synced (preferred) or plain lyrics from unauthenticated ytmusicapi."""
     try:
         lyrics_id = browse_id
